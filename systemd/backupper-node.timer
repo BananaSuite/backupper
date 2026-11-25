@@ -1,0 +1,9 @@
+[Unit]
+Description=backupper node: look at what arrived, every ten minutes
+
+[Timer]
+OnCalendar=*:5/10
+AccuracySec=10
+
+[Install]
+WantedBy=timers.target

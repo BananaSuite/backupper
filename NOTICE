@@ -1,0 +1,12 @@
+backupper
+Copyright (c) 2026 Luca Zani and contributors
+
+backupper was written in November 2026 to back up the servers that run
+BananaSuite, and released as part of it. Contributors keep the copyright to
+their contributions.
+
+backupper is licensed under the GNU Affero General Public License v3.0 only
+(AGPL-3.0-only). See LICENSE for the full text.
+
+backupper runs these programs and does not include them: rsync and rrsync
+(GPL-3.0-or-later), OpenSSH (BSD), restic (BSD-2-Clause).

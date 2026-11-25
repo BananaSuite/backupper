@@ -1,0 +1,10 @@
+[Unit]
+Description=backupper: mirror this server to the backup node
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backupper run
+Nice=10
+IOSchedulingClass=idle

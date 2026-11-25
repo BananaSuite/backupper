@@ -1,0 +1,11 @@
+[Unit]
+Description=backupper node: snapshots, checks and the quiet-server alarm
+
+[Service]
+Type=oneshot
+User=backupper
+ExecStart=/usr/local/bin/backupper node run
+Nice=10
+IOSchedulingClass=idle
+# 1 means a problem is open (it has been reported through [notify]); the unit itself worked.
+SuccessExitStatus=1

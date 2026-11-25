@@ -1,0 +1,18 @@
+# /etc/backupper/node.toml, on the backup node.
+
+root = "/srv/backupper"
+# user = "backupper"
+# password_file = "/etc/backupper/history.key"
+# check_every = "7d"            how often the history is checked
+# read_subset = "10%"           how much of its data each check reads back
+# restore_test_every = "30d"    how often the newest databases are restored and opened
+
+# [notify]                      as on the active server
+# webhook = "https://example.org/hooks/backups"
+
+[[source]]
+name = "main"
+# How long the server may go without completing a sync before someone is told.
+max_age = "30m"
+# How many snapshots to keep: the newest ones, then one per hour, day, week and month.
+# keep = { last = 6, hourly = 48, daily = 14, weekly = 8, monthly = 12 }

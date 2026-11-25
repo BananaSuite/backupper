@@ -1,0 +1,71 @@
+# /etc/backupper/active.toml, on the server in use.
+
+# What the node calls this server. It needs a [[source]] of the same name there.
+name = "main"
+
+# Database copies are kept here between runs, one per database, replaced in place.
+work = "/var/lib/backupper"
+
+# The hour (0-23) after which the daily content check runs.
+verify_hour = 0
+
+[node]
+host = "backup.example.org"
+# user = "backupper"
+# port = 22
+# key = "/etc/backupper/id_ed25519"       created by `backupper key`
+# bwlimit = 0                             KiB per second, 0 for no limit
+
+# Who hears about it when a backup stops working, and when it works again.
+# [notify]
+# webhook = "https://example.org/hooks/backups"
+# command = ["/usr/local/bin/tell-the-admins"]
+# [notify.email]
+# to = "admin@example.org"
+# from = "backupper@example.org"
+# host = "smtp.example.org"
+# username = "backupper@example.org"
+# password_file = "/etc/backupper/smtp-password"
+
+[[service]]
+name = "wiki"
+type = "bananawiki"          # /opt/bananawiki: data and config, SQLite databases copied safely
+
+[[service]]
+name = "chat"
+type = "bananachat"          # /opt/bananachat
+
+[[service]]
+name = "git"
+type = "bananagit"
+volume = "bananagit_data"    # a Docker volume; or data = "/var/lib/bananagit" for a native install
+
+[[service.database]]
+engine = "postgres"
+container = "bananagit-db"
+user = "bananagit"
+database = "bananagit"
+
+[[service]]
+name = "matrix"
+type = "matrix"
+data = "/srv/matrix/synapse"
+
+[[service.database]]
+engine = "postgres"
+container = "matrix-db"
+user = "synapse"
+
+[[service]]
+name = "shop"                # anything else: list what it keeps
+paths = ["/srv/shop/uploads", "/srv/shop/docker-compose.yml"]
+exclude = ["/cache", "*.tmp"]
+
+[[service.database]]
+engine = "mariadb"
+container = "shop-db"
+
+[[service]]
+name = "host"
+type = "host"                # /etc, crontabs and the list of installed packages
+paths = ["/home/deploy"]

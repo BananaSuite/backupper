@@ -1,0 +1,10 @@
+[Unit]
+Description=backupper: sync every ten minutes
+
+[Timer]
+OnCalendar=*:0/10
+RandomizedDelaySec=20
+AccuracySec=10
+
+[Install]
+WantedBy=timers.target

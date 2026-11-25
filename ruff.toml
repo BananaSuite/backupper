@@ -1,0 +1,13 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+# Correctness and security rules; formatting is left to the author.
+select = ["F", "E9", "B", "S"]
+ignore = [
+    # Programs are always run from an argument list, never through a shell, and are found on PATH on purpose.
+    "S603", "S607",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S"]
