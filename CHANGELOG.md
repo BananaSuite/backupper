@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- `backupper node init` gives the node's user read access to `node.toml`. 0.1.0 and 0.1.1 left the file readable by root only, so the node's timer and `sudo -u backupper backupper node status` stopped with "Permission denied". After updating, run `sudo backupper node init` once more; it changes nothing else.
+
 ## 0.1.1
 
 - The work directory of the active server (`/var/lib/backupper`) is closed to other users at every run. 0.1.0 created it readable by everyone on the server, and it holds a copy of each database. After updating, the next run closes it; `chmod 700 /var/lib/backupper` does the same at once.

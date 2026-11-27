@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -114,10 +115,11 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.ERROR if args.quiet else logging.INFO, format="%(message)s", stream=sys.stderr)
     try:
         if args.command == "node":
-            cfg = load_node(args.config or NODE_DEFAULT)
+            settings = args.config or NODE_DEFAULT
+            cfg = load_node(settings)
             match args.node_command:
                 case "init":
-                    node.init(cfg)
+                    node.init(cfg, settings)
                 case "authorize":
                     node.authorize(cfg, args.source, sys.stdin.read())
                 case "run":
@@ -151,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"backupper: {error}", file=sys.stderr)
         return 2
     except PermissionError as error:
-        print(f"backupper: {error} (this command needs root)", file=sys.stderr)
+        hint = "this user may not do that" if os.geteuid() else "check the owner and mode of that path"
+        print(f"backupper: {error} ({hint})", file=sys.stderr)
         return 2
     return 0

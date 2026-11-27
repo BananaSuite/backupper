@@ -178,3 +178,17 @@ class Authorize(TwoSides):
         lines = (cfg.root / ".ssh" / "authorized_keys").read_text().splitlines()
         self.assertEqual(len(lines), 1, "a new key for a source replaces its old one")
         self.assertIn(f'-wo {self.mirror}",restrict ssh-ed25519 AAAAC3Nzb backupper:main', lines[0])
+
+
+class Init(TwoSides):
+    def test_the_node_user_may_read_the_settings_and_the_key_and_nobody_else(self):
+        cfg = self.node()
+        settings = self.tmp / "node.toml"
+        os.chmod(settings, 0o600)
+        me = pwd.getpwuid(os.getuid())
+        with mock.patch("backupper.node.pwd.getpwnam", return_value=me), \
+                mock.patch("backupper.node.os.chown") as chown:
+            node.init(cfg, settings)
+        for private in (settings, cfg.password_file):
+            chown.assert_any_call(private, 0, me.pw_gid)
+            self.assertEqual(private.stat().st_mode & 0o777, 0o640)

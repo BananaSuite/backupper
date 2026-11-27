@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from .capture import is_sqlite
-from .config import Node, Source
+from .config import NODE_DEFAULT, Node, Source
 from .notify import Notifier
 from .util import Failed, ago, human, lock, read_json, run, stamp, tail, unstamp, write_json
 
@@ -47,7 +47,7 @@ def _source(cfg: Node, name: str) -> Source:
     raise Failed(f"no [[source]] named {name} in the node's configuration")
 
 
-def init(cfg: Node) -> None:
+def init(cfg: Node, settings: Path = NODE_DEFAULT) -> None:
     """Create the node's user, its directories and the key of the history. Needs root."""
     try:
         account = pwd.getpwnam(cfg.user)
@@ -63,8 +63,10 @@ def init(cfg: Node) -> None:
         cfg.password_file.parent.mkdir(parents=True, exist_ok=True)
         cfg.password_file.write_text(secrets.token_urlsafe(32) + "\n")
         print(f"wrote {cfg.password_file}: the history cannot be read without it, so keep a copy somewhere else")
-    os.chown(cfg.password_file, 0, account.pw_gid)
-    os.chmod(cfg.password_file, 0o640)
+    # The timer runs as the node's user: it reads the settings and the key, and no other user does.
+    for private in (settings, cfg.password_file):
+        os.chown(private, 0, account.pw_gid)
+        os.chmod(private, 0o640)
     for program in ("rsync", "rrsync", "restic"):
         if not shutil.which(program):
             print(f"warning: {program} is not installed")
