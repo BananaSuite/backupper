@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The work directory of the active server (`/var/lib/backupper`) is closed to other users at every run. 0.1.0 created it readable by everyone on the server, and it holds a copy of each database. After updating, the next run closes it; `chmod 700 /var/lib/backupper` does the same at once.
+
 ## 0.1.0
 
 The first release.

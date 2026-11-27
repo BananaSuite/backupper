@@ -169,6 +169,12 @@ def _local(cfg: Active, service: Plan, roots: list[tuple[Path, str]], name: str)
     return Path("/nonexistent")
 
 
+def _private(cfg: Active) -> None:
+    """The work directory holds a copy of every database: only its owner may look inside."""
+    cfg.work.mkdir(parents=True, exist_ok=True)
+    os.chmod(cfg.work, 0o700)
+
+
 def _notifier(cfg: Active) -> Notifier:
     return Notifier(cfg.notify, cfg.work / "problems.json", cfg.name)
 
@@ -178,6 +184,7 @@ def sync(cfg: Active, only: list[str] | None = None) -> dict[str, Any] | None:
     plans = [plan(table) for table in cfg.services]
     state = cfg.work / "state"
     notifier = _notifier(cfg)
+    _private(cfg)
     with lock(cfg.work / "lock") as held:
         if not held:
             log.info("another run is still going, nothing done")
@@ -235,6 +242,7 @@ def verify(cfg: Active) -> dict[str, Any] | None:
     plans = [plan(table) for table in cfg.services]
     state = cfg.work / "state"
     notifier = _notifier(cfg)
+    _private(cfg)
     with lock(cfg.work / "lock") as held:
         if not held:
             log.info("another run is still going, nothing verified")

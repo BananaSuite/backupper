@@ -27,6 +27,14 @@ class Sync(TwoSides):
         self.assertEqual(read_json(state / "sync.json")["source"], "main")
         self.assertFalse((state / "in-progress").exists())
 
+    def test_the_work_directory_is_closed_to_other_users(self):
+        work = self.active.work
+        work.mkdir(parents=True, exist_ok=True)
+        os.chmod(work, 0o755)  # as an earlier version left it
+        active.sync(self.active)
+        self.assertEqual(work.stat().st_mode & 0o777, 0o700)
+        self.assertTrue(any((work / "db").rglob("*.db")), "the database copies are in there")
+
     def test_a_run_with_nothing_new_sends_nothing(self):
         active.sync(self.active)
         report = active.sync(self.active)["services"]["app"]
